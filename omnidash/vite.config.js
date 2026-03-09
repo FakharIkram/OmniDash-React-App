@@ -1,7 +1,31 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-// https://vite.dev/config/
+// ESM replacement for CommonJS __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+
 export default defineConfig({
   plugins: [react()],
-})
+
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+
+  css: {
+    postcss: {
+      plugins: [
+        (await import('tailwindcss')).default,
+        (await import('autoprefixer')).default,
+      ],
+    },
+  },
+
+  optimizeDeps: {
+    include: ['react-grid-layout'],
+  },
+});
